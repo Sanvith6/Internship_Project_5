@@ -1,0 +1,13 @@
+{
+  "name": "tiny-ci-app",
+  "version": "1.0.0",
+  "description": "A small Node.js app with GitHub Actions CI/CD.",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node dist/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

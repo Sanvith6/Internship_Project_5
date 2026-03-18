@@ -1,0 +1,50 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - "**"
+
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build application
+        run: npm run build
+
+      - name: Run application smoke test
+        env:
+          PORT: 3001
+        shell: bash
+        run: |
+          nohup npm start > app.log 2>&1 &
+          echo $! > app.pid
+          sleep 5
+
+          if ! kill -0 "$(cat app.pid)" 2>/dev/null; then
+            echo "Application failed to stay running."
+            cat app.log
+            exit 1
+          fi
+
+          curl --fail --silent http://127.0.0.1:3001 > /dev/null
+
+      - name: Stop application
+        if: always()
+        shell: bash
+        run: |
+          if [ -f app.pid ]; then
+            kill "$(cat app.pid)" 2>/dev/null || true
+          fi
